@@ -12,7 +12,21 @@ var connectionString = Environment.GetEnvironmentVariable("DATABASE_URL")
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseNpgsql(connectionString));
 
+builder.Services.AddCors(options =>
+{
+    options.AddDefaultPolicy(policy =>
+    {
+        policy.AllowAnyOrigin()
+              .AllowAnyMethod()
+              .AllowAnyHeader();
+    });
+});
+
 var app = builder.Build();
+
+app.UseCors(); // lägg till denna rad innan dina endpoints
+
+
 
 if (app.Environment.IsDevelopment())
 {
@@ -56,6 +70,8 @@ app.MapGet("/highscores/rank", async (AppDbContext db, string playerName) =>
 
     return Results.Ok(new { rank, score = entry.Score, waveReached = entry.WaveReached });
 });
+
+
 
 var port = Environment.GetEnvironmentVariable("PORT") ?? "5099";
 app.Run($"http://0.0.0.0:{port}");
