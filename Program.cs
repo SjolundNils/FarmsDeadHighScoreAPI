@@ -57,4 +57,6 @@ app.MapGet("/highscores/rank", async (AppDbContext db, string playerName) =>
     return Results.Ok(new { rank, score = entry.Score, waveReached = entry.WaveReached });
 });
 
+var port = Environment.GetEnvironmentVariable("PORT") ?? "5099";
+app.Run($"http://0.0.0.0:{port}");
 app.Run();
